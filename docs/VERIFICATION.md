@@ -1,6 +1,6 @@
 # 验证记录 · 2026-12-27
 
-最终交付（v1.0.1）：`PlagueTrainer.exe` · 160472224 字节 · SHA-256 `09A6EECAFF1896610570C2BD72E9381779E87674104C975D6542D1C6319CC244`。
+最终交付（v1.0.2）：`PlagueTrainer.exe` · 160,484,512 字节 · SHA-256 `691EAA9F6C342E821A7F05C564CA88EC94F4EE00658D87DC184A7EA95609C626`。
 
 ## 环境
 - 游戏：Plague Inc Evolved 1.24.0.9，Unity 6000.3.28f1 (Mono)，x64；进程 `PlagueIncEvolved.exe`（PID 32868，本次测试）。
@@ -69,3 +69,12 @@ lock inf=42: inf=42; unlock inf: inf=42（暂停中不会回退），随后写�
 - 最终截图 2480×1560（2× DPI）；源窗口 1240×780。
 - 音效：移除左侧导航 `SelectedNav` 的 Tap 音；移除连接状态/普通数值应用/写入/异星拉满的成功与警示音；保留锁定/解锁开关（Success/Tap）、解除全部锁定、一键解锁/还原、提示音开关及试听。设置文案改为“只在启用 / 禁用锁定、解锁等功能时播放…”。
 - 回归：v1.0.1 编译 0 warnings/0 errors；`--selftest` 仍为 50 PASS / 4 已知 ToggleButtonAutomationPeer 自动化限制 FAIL；`--capture` 六张图生成成功。
+
+## 22:19 v1.0.2：冷进程主菜单自动 JIT 解锁 + localPlayerInfo 秒连
+- 用户截图（新进程 43024）显示：主菜单点“全部解锁”提示“未找到解锁代码签名”。原因：重启后的游戏进程尚未调用/未 JIT 解锁 getter；原 AOB 只能找到已 JIT 代码。
+- 修复 1（MonoJitWake.cs）：AOB 缺命中时，在游戏进程内分配 16KB 临时代码，`CreateRemoteThread` 调 Mono 导出：`mono_get_root_domain` → `mono_thread_attach` → `mono_image_loaded("Assembly-CSharp")` → `mono_class_from_name` → `mono_class_get_method_from_name` → `mono_compile_method`（9 个目标，含 MP twins）。仅当 `mono-2.0-bdwgc.dll` SHA-256 等于 `19e13b8c…114bf` 时启用（偏移绑定 1.24.0.9）。
+- 修复 2（TryGetLocalPlayerInfo）：用 Mono 静态字段 API 读 `CGameManager.localPlayerInfo` → `CPlayerInfoSteam.disease(+0x20)`；菜单（disease=0）直接进入菜单态，不再做 14 秒对象扫描；对局中直接绑定。菜单里 localPlayerInfo 为 null 时，每 2 秒轮询一次，等游戏赋值。
+- 测试 A（全新重启 PID 49408，处于 SELECT A PLAGUE TYPE / 主菜单准备界面）：MenuProbe `ConnectAsync` 0.11 秒；`SetValue` 被拒（当前不在对局中）；Enable Diseases “4 处补丁 0.16s”；Enable Scenarios “1 处补丁”；Enable Genes “2 处补丁”；三项 flags True/True/True；Disable 全部恢复原版；整段 0.5 秒。backend.log 记录 `MonoJitWake: compiled=9 missing=0`。
+- 测试 B（PID 8212，重启后手动走到异星晶对局，localPlayerInfo=0x20BCE0FAA20，走到发现近地天体提示时 disease=0x20BD0505000）：BackendProbe 从 localPlayerInfo 快通道连接仅 0.2 秒，读 initial evo=10 inf=0 sev=0 leth=0 cure=0 inv=0 stage=0/3；XNA→777、三围→50、stage1+cure50、部署50、锁定 inf42 等全部成功并按时还原；dispose 后状态还原。
+- 测试 C（PID 8212，菜单状态 localPlayerInfo 变 null 后）：connect 0.09 秒，ReadState 不再反复 14s 扫描；Enable 三项照常。
+- 回归：v1.0.2 编译 0 warnings/0 errors；`--capture` Sample 6 张 2480×1560 重新生成（页脚 v1.0.2）。

@@ -2,11 +2,18 @@
 
 面向 **Plague Inc: Evolved 1.24.0.9（异星晶 / Xenolith）** 的单机修改器。.NET 10 / WPF，浅色玻璃拟态界面，单文件、无第三方控件库、无网络通信。
 
-[![release](https://img.shields.io/badge/release-v1.0.1-6c5ce7)](../../releases/latest)
+[![release](https://img.shields.io/badge/release-v1.0.2-6c5ce7)](../../releases/latest)
 
 ![overview](docs/screenshots/01-overview.png)
 
 > 非官方项目，与 Ndemic Creations 无关。仅供离线单人游戏使用；请勿用于联机。仓库不包含游戏本体、反编译游戏代码或旧修改器资源。仅支持 **1.24.0.9**。
+
+## v1.0.2 更新
+
+- **冷进程主菜单 / 病原体选择界面直接解锁**：若解锁 getter 还没被游戏 JIT，修改器自动通过 Mono 运行时在游戏里调用 `mono_compile_method` 编译 9 个相关方法（日志 `MonoJitWake: compiled=9 missing=0`），然后再 AOB 扫描并打补丁。**不用先进对局**。
+- **菜单秒连**：优先用 Mono 静态字段 `CGameManager.localPlayerInfo` → `CPlayerInfoSteam.disease`。菜单态直接连接（实测 0.09–0.11 秒），对局中直接绑定（0.2 秒）；菜单里 `localPlayerInfo` 为 null 时每 2 秒轮询，不再反复触发 14 秒全量扫描。地址缓存仍保留作后备。
+- 实测全新重启的 PID 49408（位于 SELECT A PLAGUE TYPE 界面）：connect 0.11 秒；Enable Diseases 4 处补丁 0.16 秒、Scenarios 1 处、Genes 2 处；Disable 全部恢复原版；整段 0.5 秒。
+- v1.0.1 的图标 / 60fps / 音效 / 直角窗口改动全部保留。
 
 ## v1.0.1 更新
 
@@ -60,14 +67,11 @@ dotnet publish .\src\PlagueTrainer\PlagueTrainer.csproj -c Release -r win-x64 `
 2. 打开 `PlagueTrainer.exe`。
    - **在菜单/准备界面也可以连接**：显示“等待进入对局 · 解锁可用”。此时“解锁”页的三项可以直接开——先把想玩的病原体/场景/基因解锁，再进游戏即可。
    - 数值类修改要等进入一局游戏后才会生效；进入对局后会自动绑定。
-3. 首次连接一个新游戏进程时会做只读内存分析，本机约 14 秒（界面不会卡住）。成功后地址会缓存到 `%LOCALAPPDATA%\PlagueTrainer\address-cache.txt`：
-   - 同一次游戏进程内再次打开修改器通常 **1–2 秒**即可连接；
-   - 从菜单进入新的一局时，会通过缓存的 `CPlayerInfoSteam.disease` 自动找到新对局数据，无需重开修改器。
-   - 重开游戏进程后第一次连接会重新做只读分析。
-4. 若解锁时提示“未找到解锁代码签名”：先点开对应列表（主游戏病原体选择 / 官方场景），让游戏 JIT 解锁 getter，再点一次。
+3. **快速连接（v1.0.2）**：优先用 Mono API 读 `CGameManager.localPlayerInfo` —— 主菜单 / 病原体选择界面实测 **0.09–0.11 秒**连接，对局中由 `localPlayerInfo.disease` 直接定位（实测 **0.2 秒**）。只有 Mono 快通道不可用时才回退到只读内存扫描（约 14 秒，界面不会卡住）。地址缓存仍写 `%LOCALAPPDATA%\PlagueTrainer\address-cache.txt` 作为后备。
+4. 若解锁时 getter 尚未 JIT：v1.0.2 会自动用 Mono 编译后再试，**不需要先进入对局**；若仍提示未找到，再点开对应列表（主游戏病原体选择 / 官方场景）后重试。
 5. 关闭修改器窗口：停止 500ms 计时器、注销全部全局热键、恢复所有解锁补丁原字节、关闭进程句柄，进程退出。
 
-**首次连接慢是正常的**：需要动态解析 Mono 类与对象；地址缓存后重开就快了。
+> v1.0.2 一般新游戏进程也是秒连；只有 Mono 快通道不可用时才会回退到约 14 秒对象扫描（并配合地址缓存）。
 
 ### 全局热键
 
@@ -118,7 +122,8 @@ licenses/      第三方字体许可（OFL / HarmonyOS Sans Fonts License Agreem
 
 - **定位**：扫描 `SPDisease` 类型名 → MonoClass → vtable/实例候选 → 用 `SPDisease.diseaseData`（+0x7a8）与异星体字段范围过滤 → 用 `CPlayerInfoSteam.disease`（+0x20）确认当前活跃对象；不接受“像疾病数据”的残留旧对象。
 - **菜单态**：没有活跃 `disease` 时仍附着进程并允许解锁；数值命令会明确提示需要进入对局。`CPlayerInfoSteam.disease` 变化后自动切换/绑定当前对局。
-- **常驻页过滤 + 地址缓存**：首次解析只扫工作集；成功后缓存 pid、进程 StartTime 与 `CPlayerInfoSteam` 指针，后续连接只需读一个指针。
+- **Mono 快通道**：`CGameManager.localPlayerInfo` 静态字段 → `CPlayerInfoSteam.disease`；`mono_compile_method` 可在冷进程自动 JIT 解锁 getter（`MonoJitWake.cs`，用游戏自带 Mono 导出，DLL SHA 校验）。
+- **旧解析链仍保留**：`SPDisease` 类型名 → MonoClass → vtable → 候选 → `CPlayerInfoSteam.disease` 确认；`address-cache.txt` 缓存 pid/StartTime/指针作为 fallback。
 - **解锁**：对 4 个已 JIT 的 getter 做 AOB 通配扫描（`GetDiseaseUnlocked` / `GetCureUnlocked` / `GetGeneUnlocked` / `HasUnlockedScenario` 及同构 MP getter），入口写 `31 C0 B0 01 C3`（`mov al,1; ret`），关闭开关或退出时逐字节恢复。AOB 扫描全部 executable private 内存，不依赖工作集常驻页。不修改存档文件。
 - **写值**：全部绝对地址都在运行时解析，无写死指针；只持有单个游戏进程句柄。
 - **性能**：页面实例常驻、仅切换 Visibility；窗口全不透明（`AllowsTransparency=False`）避免分层窗口开销；`--perf` 用 `CompositionTarget.Rendering` 量帧间隔。详见 [docs/TECHNICAL.md](docs/TECHNICAL.md) 的性能一节。
