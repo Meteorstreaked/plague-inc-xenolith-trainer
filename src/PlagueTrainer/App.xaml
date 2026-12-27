@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:PlagueTrainer.ViewModels"
              xmlns:views="clr-namespace:PlagueTrainer.Views"
+             xmlns:controls="clr-namespace:PlagueTrainer.Controls"
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
         <ResourceDictionary>
@@ -12,6 +13,7 @@
             </ResourceDictionary.MergedDictionaries>
 
             <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <controls:PageKeyVisibilityConverter x:Key="PageKeyVis" />
 
             <!-- 页面 DataTemplate：MainWindow 的 ContentControl 按 CurrentPage 类型选择视图 -->
             <DataTemplate DataType="{x:Type vm:OverviewViewModel}">

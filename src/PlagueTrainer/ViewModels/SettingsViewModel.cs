@@ -107,7 +107,7 @@ public sealed class SettingsViewModel : PageViewModel
     }
 
     public string GameVersionText { get => _gameVersionText; private set => SetProperty(ref _gameVersionText, value); }
-    public string AppVersionText => "1.0.0";
+    public string AppVersionText => "1.0.1";
     public string BackendName => Backend.DisplayName;
     public string SettingsPathText => "%LOCALAPPDATA%\\PlagueTrainer\\settings.json";
 

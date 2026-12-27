@@ -10,8 +10,10 @@ public sealed class AppOptions
     public bool SelfTest { get; private set; }
     public string? SelfTestReportPath { get; private set; }
     public bool NoPersist { get; private set; }
+    public bool Perf { get; private set; }
+    public string PerfReportPath { get; private set; } = "";
 
-    public bool Ephemeral => Capture || SelfTest || NoPersist;
+    public bool Ephemeral => Capture || SelfTest || NoPersist || Perf;
 
     public static AppOptions Parse(string[] args)
     {
@@ -33,6 +35,11 @@ public sealed class AppOptions
                     break;
                 case "--no-persist":
                     o.NoPersist = true;
+                    break;
+                case "--perf":
+                    o.Perf = true;
+                    if (i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal))
+                        o.PerfReportPath = Path.GetFullPath(args[++i]);
                     break;
             }
         }

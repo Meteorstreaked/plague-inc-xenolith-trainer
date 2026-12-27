@@ -61,7 +61,6 @@ public sealed class AlienViewModel : PageViewModel
         foreach (var field in ProgressFields)
             await field.SetToAsync(field.Max, announce: false, playSound: false);
 
-        Sound.Play(SoundCue.Success);
         Toasts.Show(ToastKind.Success, "异星进度已拉满", "调查 / 研究 / 扰乱部署 / 异星化 已写到上限。");
     }
 

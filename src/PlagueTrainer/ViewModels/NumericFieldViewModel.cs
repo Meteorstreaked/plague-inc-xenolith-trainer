@@ -141,7 +141,6 @@ public sealed class NumericFieldViewModel : ObservableObject
         if (!ok || double.IsNaN(parsed) || double.IsInfinity(parsed))
         {
             _toasts.Show(ToastKind.Error, "输入无效", $"{ToastName} 需要一个数字，例如 {FormatInput(_value)}。");
-            _sound.Play(SoundCue.Warn);
             return;
         }
 
@@ -247,7 +246,6 @@ public sealed class NumericFieldViewModel : ObservableObject
             if (!result.Success)
             {
                 _toasts.Show(ToastKind.Error, $"写入失败 · {ToastName}", result.Message);
-                _sound.Play(SoundCue.Warn);
                 return false;
             }
 
@@ -258,14 +256,12 @@ public sealed class NumericFieldViewModel : ObservableObject
             if (announce)
             {
                 _toasts.Show(ToastKind.Success, announceTitle ?? $"已应用 · {ToastName}", $"{ToastName} → {DisplayValue}");
-                if (sound) _sound.Play(SoundCue.Success);
             }
             return true;
         }
         catch (Exception ex)
         {
             _toasts.Show(ToastKind.Error, $"写入失败 · {ToastName}", ex.Message);
-            _sound.Play(SoundCue.Warn);
             return false;
         }
         finally

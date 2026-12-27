@@ -2,7 +2,7 @@ namespace PlagueTrainer.Services;
 
 /// <summary>
 /// ★ 真实后端注入点 ★
-/// 默认返回真实后端（内存读写 / getter 补丁）；离线自测可使用 SampleTrainerBackend。
+/// lead 的后端（内存读写 / getter 补丁）就绪后，只需把这里替换为对应 ITrainerBackend 实现，
 /// 或把 new SampleTrainerBackend(...) 换成自己的构造（也可在此接入 DI / 配置）。
 /// UI 层（Views / ViewModels）不依赖任何具体后端类型或内存地址。
 /// </summary>

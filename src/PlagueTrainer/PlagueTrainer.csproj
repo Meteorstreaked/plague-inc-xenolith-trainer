@@ -10,9 +10,10 @@
     <RootNamespace>PlagueTrainer</RootNamespace>
     <AssemblyName>PlagueTrainer</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
     <Product>Plague Trainer</Product>
     <Description>瘟疫公司 1.24.0.9 · 本机修改器前端 (WPF / .NET 10)</Description>
     <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
@@ -25,6 +26,8 @@
     <Resource Include="Assets\Fonts\*.ttf" />
     <!-- 提示音：由 tools 合成 16-bit PCM WAV，以 Resource 嵌入 -->
     <Resource Include="Assets\Sounds\*.wav" />
+    <Resource Include="Assets\AppIcon.ico" />
+    <Resource Include="Assets\AppIcon.png" />
   </ItemGroup>
 
 </Project>

@@ -2,11 +2,18 @@
 
 面向 **Plague Inc: Evolved 1.24.0.9（异星晶 / Xenolith）** 的单机修改器。.NET 10 / WPF，浅色玻璃拟态界面，单文件、无第三方控件库、无网络通信。
 
-[![release](https://img.shields.io/badge/release-v1.0.0-6c5ce7)](../../releases/latest)
+[![release](https://img.shields.io/badge/release-v1.0.1-6c5ce7)](../../releases/latest)
 
 ![overview](docs/screenshots/01-overview.png)
 
 > 非官方项目，与 Ndemic Creations 无关。仅供离线单人游戏使用；请勿用于联机。仓库不包含游戏本体、反编译游戏代码或旧修改器资源。仅支持 **1.24.0.9**。
+
+## v1.0.1 更新
+
+- **新应用图标**：紫蓝渐变玻璃底 + 白色切面水晶 + 星芒（`Assets/AppIcon.ico`，多尺寸嵌入 exe / 任务栏 / 窗口 / 侧栏）。
+- **60fps 优化**：五个页面改为常驻实例、只切换 `Visibility`；卡片阴影改用 `RenderingBias=Performance`；窗口改为全不透明直角非分层窗口，并移除窗口外圈光晕与 20px 阴影留白。`--perf` 实测切页约 **28.6 → 59.7fps**、滑块拖动 95 → 133fps、数字滚动 69 → 91fps（详见 [docs/VERIFICATION.md](docs/VERIFICATION.md)）。
+- **提示音精简**：左侧导航、普通数值应用和连接状态变化静音；只在启用 / 禁用功能（锁定 / 解锁开关、解除全部锁定、一键解锁 / 还原）时播放提示音。设置页的“试听”按钮仍可按当前音量试音。
+- 窗口外框现在是满幅直角，没有四角透明楔形残留。
 
 ## 下载 / Download
 
@@ -81,7 +88,7 @@ dotnet publish .\src\PlagueTrainer\PlagueTrainer.csproj -c Release -r win-x64 `
 
 ## 截图
 
-全部是真实后端连接游戏后由 WPF `RenderTargetBitmap` 渲染的界面（2560×1640）。
+界面预览由 WPF `RenderTargetBitmap` 生成（2480×1560，2× DPI）；图例使用 Sample 演示数据以展示完整状态。连接真实游戏后的验证记录与数据见 [docs/VERIFICATION.md](docs/VERIFICATION.md)。
 
 | 总览 | 常规修改 |
 |---|---|
@@ -97,10 +104,10 @@ src/PlagueTrainer/
   Services/    RealTrainerBackend（ITrainerBackend 真实实现）、全局热键、提示音
   ViewModels/  MVVM 页面模型：总览 / 常规 / 异星体 / 解锁 / 设置
   Views/       WPF XAML 页面 + 自写玻璃拟态控件模板
-  Controls/    AnimatedNumber、IconGeometries
-  Assets/      Inter / Geist Mono / HarmonyOS Sans SC 字体；合成提示音
+  Controls/    AnimatedNumber、IconGeometries、PageKeyVisibilityConverter
+  Assets/      Inter / Geist Mono / HarmonyOS Sans SC 字体；合成提示音；AppIcon.ico/png
   Models/      TrainerSnapshot / 命令 / 字段元数据
-  Runtime/     --capture / --selftest 与离屏截图工具
+  Runtime/     --capture / --selftest / --perf 离屏截图与帧率基准
 docs/          技术文档、验证记录、截图
 licenses/      第三方字体许可（OFL / HarmonyOS Sans Fonts License Agreement）
 ```
@@ -112,6 +119,7 @@ licenses/      第三方字体许可（OFL / HarmonyOS Sans Fonts License Agreem
 - **常驻页过滤 + 地址缓存**：首次解析只扫工作集；成功后缓存 pid、进程 StartTime 与 `CPlayerInfoSteam` 指针，后续连接只需读一个指针。
 - **解锁**：对 4 个已 JIT 的 getter 做 AOB 通配扫描（`GetDiseaseUnlocked` / `GetCureUnlocked` / `GetGeneUnlocked` / `HasUnlockedScenario` 及同构 MP getter），入口写 `31 C0 B0 01 C3`（`mov al,1; ret`），关闭开关或退出时逐字节恢复。AOB 扫描全部 executable private 内存，不依赖工作集常驻页。不修改存档文件。
 - **写值**：全部绝对地址都在运行时解析，无写死指针；只持有单个游戏进程句柄。
+- **性能**：页面实例常驻、仅切换 Visibility；窗口全不透明（`AllowsTransparency=False`）避免分层窗口开销；`--perf` 用 `CompositionTarget.Rendering` 量帧间隔。详见 [docs/TECHNICAL.md](docs/TECHNICAL.md) 的性能一节。
 - **开销**：无安装器、无驱动程序、无 Windows 服务、无子进程、无网络请求、无托盘常驻；设置存于 `%LOCALAPPDATA%\PlagueTrainer\settings.json`。
 
 详见 [docs/TECHNICAL.md](docs/TECHNICAL.md) 与 [docs/VERIFICATION.md](docs/VERIFICATION.md)。

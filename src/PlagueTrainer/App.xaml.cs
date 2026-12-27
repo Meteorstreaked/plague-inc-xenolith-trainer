@@ -27,10 +27,10 @@ public partial class App : Application
             var settings = ephemeral ? new AppSettings() : SettingsStore.Load();
             Motion.ReduceMotion = settings.ReduceMotion;
 
-            // ★ 真实后端注入点：BackendFactory.Create 返回 RealTrainerBackend。
+            // ★ 真实后端注入点：BackendFactory.Create 返回 lead 的 RealTrainerBackend。
             // --capture / --selftest 固定使用 SampleTrainerBackend（离线、确定性样例数据），不受是否开着游戏影响；
             // 正常运行（无参数）走 BackendFactory → RealTrainerBackend。
-            var useSampleBackend = (Options.Capture || Options.SelfTest) && Environment.GetEnvironmentVariable("PLAGUETRAINER_REAL_CAPTURE") != "1";
+            var useSampleBackend = (Options.Capture || Options.SelfTest || Options.Perf) && Environment.GetEnvironmentVariable("PLAGUETRAINER_REAL_CAPTURE") != "1";
             var backend = useSampleBackend
                 ? new SampleTrainerBackend(simulateDrift: false)
                 : BackendFactory.Create(simulateDrift: !ephemeral);
@@ -53,6 +53,14 @@ public partial class App : Application
             {
                 var ok = await SelfTestRunner.RunAsync(window, viewModel, Options.SelfTestReportPath);
                 Shutdown(ok ? 0 : 1);
+                return;
+            }
+
+            if (Options.Perf)
+            {
+                var path = string.IsNullOrEmpty(Options.PerfReportPath) ? Path.Combine(Path.GetTempPath(), "plaguetrainer-perf.txt") : Options.PerfReportPath;
+                await PerfRunner.RunAsync(window, viewModel, path);
+                Shutdown(0);
                 return;
             }
         }

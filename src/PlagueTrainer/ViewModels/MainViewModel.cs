@@ -77,6 +77,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<ToastViewModel> ToastItems => Toasts.Items;
     public ICommand NavigateCommand { get; }
 
+    public string CurrentPageKey => _currentPage.Key;
+
     public PageViewModel CurrentPage
     {
         get => _currentPage;
@@ -85,6 +87,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (ReferenceEquals(_currentPage, value)) return;
             _currentPage = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(CurrentPageKey));
             PageChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -100,7 +103,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             value.IsSelected = true;
             OnPropertyChanged();
             CurrentPage = value.Page;
-            if (_hasSnapshot) _sound.Play(SoundCue.Tap);
         }
     }
 
@@ -118,7 +120,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string VersionLine => _snapshot.IsConnected ? $"瘟疫公司 PC · v{_snapshot.GameVersion}" : "等待游戏启动";
     public string ModeLabel => _snapshot.Mode == GameMode.Xenolith ? "异星晶" : "普通病原体";
     public string UptimeText { get => _uptimeText; private set => SetProperty(ref _uptimeText, value); }
-    public string AppVersionText => "v1.0.0";
+    public string AppVersionText => "v1.0.1";
 
     public IEnumerable<NumericFieldViewModel> AllFields => General.Fields.Concat(Alien.Fields);
 
@@ -142,7 +144,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (!result.Success)
             {
                 Toasts.Show(ToastKind.Error, "连接游戏失败", result.Message);
-                _sound.Play(SoundCue.Warn);
             }
             else if (result.Snapshot is not null)
             {
@@ -152,7 +153,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Toasts.Show(ToastKind.Error, "连接游戏失败", ex.Message);
-            _sound.Play(SoundCue.Warn);
         }
 
         await RefreshAsync();
@@ -210,12 +210,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (snapshot.IsConnected)
             {
-                _sound.Play(SoundCue.Success);
                 Toasts.Show(ToastKind.Success, "已重新连接游戏", $"{snapshot.ProcessName} · v{snapshot.GameVersion}");
             }
             else
             {
-                _sound.Play(SoundCue.Warn);
                 Toasts.Show(ToastKind.Warning, "游戏连接已断开", snapshot.ErrorMessage ?? "未检测到瘟疫公司进程，正在等待重新连接。");
             }
         }

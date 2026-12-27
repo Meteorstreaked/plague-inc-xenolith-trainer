@@ -75,11 +75,10 @@
     </LinearGradientBrush>
 
     <!-- ============ Shadows ============ -->
-    <DropShadowEffect x:Key="Shadow.Card" BlurRadius="30" ShadowDepth="9" Direction="270" Opacity="0.10" Color="#4A4F82" RenderingBias="Quality" />
-    <DropShadowEffect x:Key="Shadow.Small" BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.11" Color="#4A4F82" RenderingBias="Quality" />
-    <DropShadowEffect x:Key="Shadow.Button" BlurRadius="20" ShadowDepth="6" Direction="270" Opacity="0.30" Color="#6C5CE7" RenderingBias="Quality" />
-    <DropShadowEffect x:Key="Shadow.Window" BlurRadius="46" ShadowDepth="16" Direction="270" Opacity="0.26" Color="#353B70" RenderingBias="Quality" />
-    <DropShadowEffect x:Key="Shadow.Toast" BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.18" Color="#353B70" RenderingBias="Quality" />
+    <DropShadowEffect x:Key="Shadow.Card" BlurRadius="30" ShadowDepth="9" Direction="270" Opacity="0.10" Color="#4A4F82" RenderingBias="Performance" />
+    <DropShadowEffect x:Key="Shadow.Small" BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.11" Color="#4A4F82" RenderingBias="Performance" />
+    <DropShadowEffect x:Key="Shadow.Button" BlurRadius="20" ShadowDepth="6" Direction="270" Opacity="0.30" Color="#6C5CE7" RenderingBias="Performance" />
+    <DropShadowEffect x:Key="Shadow.Toast" BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.18" Color="#353B70" RenderingBias="Performance" />
 
     <!-- ============ Text styles ============ -->
     <Style x:Key="Text.Overline" TargetType="TextBlock">

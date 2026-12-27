@@ -90,3 +90,9 @@ The exact patterns are in `src/PlagueTrainer/Memory/UnlockManager.cs` (`P_Diseas
 - After returning to main menu, `CPlayerInfoSteam.disease` becomes null; backend stays connected in menu mode (no false bind).
 - A working-set-only AOB scan can miss getter code after the pages are paged out; unlock scanning therefore reads all executable committed private memory.
 - `MoveNext` not relevant; no reflection over invalid list capacity (a research probe once caused a game crash in the previous session, fixed by only using bounds from the game). Current code never iterates managed lists.
+## UI rendering / 60fps notes (v1.0.1)
+
+- The five page views are created once in `MainWindow` (one persistent ContentControl per page VM) and toggled via `Visibility` using `CurrentPageKey` + `PageKeyVisibilityConverter`. The earlier single `ContentControl` recreated the entire page visual tree on every switch, which was the main source of page-switch jank.
+- Card `DropShadowEffect`s use `RenderingBias="Performance"` (previously Quality). The outer window glow was removed entirely: `WindowFrame` has no effect, no corner radius, and the root has no 20 px margin. The window is now an opaque, non-layered 1240×780 window (`AllowsTransparency=False`, `WindowStyle=None`), with the same 978×680 page area as before. This also removes the transparent corner wedges.
+- `--perf [report]` runs `Runtime/PerfRunner.cs`: it switches pages, drags a slider through its VM, and triggers a number animation while recording `CompositionTarget.Rendering` intervals (Sample backend, no screen input). Baseline page_switch 28.6 fps; current 59.7 fps. Full numbers and method in docs/VERIFICATION.md.
+- The app icon lives in `src/PlagueTrainer/Assets/AppIcon.ico` (16/24/32/48/64/128/256) and `AppIcon.png`; it is set as `<ApplicationIcon>` in the csproj, `Window.Icon`, and the sidebar logo. `tools/make_icon.py` (kept in the development workspace) generated the assets with Pillow.
