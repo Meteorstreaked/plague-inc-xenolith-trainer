@@ -1,0 +1,1 @@
+﻿param([string]$OutDir = (Join-Path $PSScriptRoot "dist"))`n$ErrorActionPreference = "Stop"`ndotnet publish (Join-Path $PSScriptRoot "src\PlagueTrainer\PlagueTrainer.csproj") -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o $OutDir

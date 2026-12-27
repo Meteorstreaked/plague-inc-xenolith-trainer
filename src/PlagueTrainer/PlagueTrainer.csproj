@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>PlagueTrainer</RootNamespace>
+    <AssemblyName>PlagueTrainer</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>Plague Trainer</Product>
+    <Description>瘟疫公司 1.24.0.9 · 本机修改器前端 (WPF / .NET 10)</Description>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <DebugType>embedded</DebugType>
+    <NoWarn>$(NoWarn);CS8618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 字体以 Resource 嵌入程序集：Inter / Inter Display / HarmonyOS Sans SC / Geist Mono -->
+    <Resource Include="Assets\Fonts\*.ttf" />
+    <!-- 提示音：由 tools 合成 16-bit PCM WAV，以 Resource 嵌入 -->
+    <Resource Include="Assets\Sounds\*.wav" />
+  </ItemGroup>
+
+</Project>

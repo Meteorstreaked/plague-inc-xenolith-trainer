@@ -1,0 +1,34 @@
+<Application x:Class="PlagueTrainer.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PlagueTrainer.ViewModels"
+             xmlns:views="clr-namespace:PlagueTrainer.Views"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Tokens.xaml" />
+                <ResourceDictionary Source="Themes/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+            <!-- 页面 DataTemplate：MainWindow 的 ContentControl 按 CurrentPage 类型选择视图 -->
+            <DataTemplate DataType="{x:Type vm:OverviewViewModel}">
+                <views:OverviewView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:GeneralViewModel}">
+                <views:GeneralView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AlienViewModel}">
+                <views:AlienView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:UnlockViewModel}">
+                <views:UnlockView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+                <views:SettingsView />
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
